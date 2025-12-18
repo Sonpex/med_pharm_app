@@ -69,36 +69,29 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
   /// );
   /// ```
   Future<void> _handleEnrollment() async {
-    // Validate form
+    // TODO: IMPLEMENT THIS METHOD
+    // throw UnimplementedError('_handleEnrollment() not implemented yet');
     if (!_formKey.currentState!.validate()) {
-      return;
+    return; 
     }
 
-    // Get AuthProvider
     final authProvider = context.read<AuthProvider>();
 
-    // Call enrollUser method
-    await authProvider.enrollUser(_codeController.text);
+    await authProvider.enrollUser(_codeController.text.trim());
 
-    // Check for errors
     if (authProvider.errorMessage != null) {
-      // Show error in SnackBar
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(authProvider.errorMessage!),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
-          ),
-        );
-      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(authProvider.errorMessage!),
+          backgroundColor: Colors.red,
+        ),
+      );
       return;
     }
 
-    // Navigate to consent screen
-    if (mounted) {
-      Navigator.pushReplacementNamed(context, '/consent');
-    }
+    if (!mounted) return;
+    Navigator.pushReplacementNamed(context, '/consent');
   }
 
   @override
@@ -127,12 +120,18 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
                 // ==============================================================
                 // TITLE & DESCRIPTION
                 // ==============================================================
-                const Icon(
-                  Icons.medical_services,
-                  size: 80,
-                  color: Colors.blue,
+                // const Icon(
+                //   Icons.medical_services,
+                //   size: 80,
+                //   color: Color.fromARGB(255, 79, 33, 243),
+                // ),
+                // const SizedBox(height: 24),
+                Image.asset(
+                  'assets/images/sercee_apki.png',
+                  width: 90,
+                  height: 90,
                 ),
-                const SizedBox(height: 24),
+
 
                 Text(
                   'Pain Assessment Study',
@@ -166,8 +165,10 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
                     prefixIcon: Icon(Icons.vpn_key),
                   ),
                   textCapitalization: TextCapitalization.characters,
+                  // TODO: Add onChanged callback here
                   onChanged: (value) {
-                    context.read<AuthProvider>().updateEnrollmentCode(value);
+                  context.read<AuthProvider>().updateEnrollmentCode(value);
+                  //   // Update provider with new code
                   },
 
                   // Validation
@@ -192,12 +193,14 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
                 // Otherwise show the button
                 Consumer<AuthProvider>(
                   builder: (context, provider, child) {
+                    // TODO: Check if provider.isLoading
+                    // If loading, return CircularProgressIndicator
+                    // Otherwise, return the ElevatedButton below
                     if (provider.isLoading) {
-                      return const Center(
-                        child: CircularProgressIndicator(),
-                      );
-                    }
-
+                    return const Center(
+                      child: CircularProgressIndicator(),
+                    );
+                  }
                     return ElevatedButton(
                       onPressed: _handleEnrollment,
                       style: ElevatedButton.styleFrom(
@@ -220,9 +223,21 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
                 // If errorMessage is not null, show it in red text
                 Consumer<AuthProvider>(
                   builder: (context, provider, child) {
+                    // TODO: Check if provider.errorMessage is not null
+                    // If so, return a Text widget with the error message
+                    // Style it with red color
+                    // Example:
+                    // if (provider.errorMessage != null) {
+                    //   return Text(
+                    //     provider.errorMessage!,
+                    //     style: TextStyle(color: Colors.red),
+                    //     textAlign: TextAlign.center,
+                    //   );
+                    // }
+                    // return const SizedBox.shrink();
                     if (provider.errorMessage != null) {
                       return Padding(
-                        padding: const EdgeInsets.all(8.0),
+                        padding: const EdgeInsets.only(top: 8.0),
                         child: Text(
                           provider.errorMessage!,
                           style: const TextStyle(
@@ -233,7 +248,8 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
                         ),
                       );
                     }
-                    return const SizedBox.shrink();
+
+                    return const SizedBox.shrink();  // Placeholder
                   },
                 ),
               ],
